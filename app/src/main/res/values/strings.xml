@@ -1,0 +1,34 @@
+<resources>
+    <string name="app_name">لینک‌یار</string>
+    <string name="app_tagline">دریافت سریع ویدیو، ریلز و لینک‌های مستقیم</string>
+    <string name="nav_home">لینک جدید</string>
+    <string name="nav_library">دانلودها</string>
+    <string name="input_link_placeholder">لینک اینستاگرام، یوتیوب یا فایل مستقیم را وارد کنید…</string>
+    <string name="btn_paste">جای‌گذاری</string>
+    <string name="btn_analyze">بررسی لینک</string>
+    <string name="btn_download_now">شروع دانلود</string>
+    <string name="btn_cancel">لغو</string>
+    <string name="btn_retry">تلاش مجدد</string>
+    <string name="btn_open">باز کردن</string>
+    <string name="btn_share">اشتراک‌گذاری</string>
+    <string name="btn_delete">حذف</string>
+    <string name="btn_open_browser">باز کردن در مرورگر</string>
+    <string name="filter_all">همه</string>
+    <string name="filter_video">ویدیو</string>
+    <string name="filter_audio">صوت</string>
+    <string name="filter_image">تصویر</string>
+    <string name="filter_files">سایر فایل‌ها</string>
+    <string name="empty_downloads_title">هنوز فایلی دانلود نشده</string>
+    <string name="empty_downloads_subtitle">لینک یک ویدیو، ریلز یا فایل مستقیم را بالا جای‌گذاری کنید یا از اپ‌های دیگر به لینک‌یار به اشتراک بگذارید.</string>
+    <string name="supported_sources_title">منابع و قابلیت‌های پشتیبانی‌شده</string>
+    <string name="platform_youtube">یوتیوب</string>
+    <string name="platform_instagram">اینستاگرام</string>
+    <string name="platform_direct">لینک مستقیم</string>
+    <string name="platform_web">ویدیو / رسانه وب</string>
+    <string name="status_analyzing">در حال بررسی لینک…</string>
+    <string name="status_downloading">در حال دانلود…</string>
+    <string name="status_completed">تکمیل شد • ذخیره در دستگاه</string>
+    <string name="status_failed">ناموفق</string>
+    <string name="status_cancelled">لغو شد</string>
+    <string name="status_queued">در صف</string>
+</resources>

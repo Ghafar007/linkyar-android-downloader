@@ -1,0 +1,6 @@
+{
+  "name": "لینک‌یار",
+  "description": "دانلودر سریع و هوشمند لینک‌های مستقیم، ویدیوها و رسانه‌های وب با ذخیره خودکار در گالری",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
