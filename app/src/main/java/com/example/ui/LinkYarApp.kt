@@ -37,10 +37,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -55,14 +51,16 @@ import com.example.data.DownloadStatus
 import com.example.ui.components.MediaPreviewSheet
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.LibraryScreen
-import com.example.ui.theme.EmeraldPrimary
-import com.example.ui.theme.RoyalGold
 
 const val ROUTE_HOME = "home"
 const val ROUTE_LIBRARY = "library"
 
 @Composable
-fun LinkYarApp(viewModel: DownloaderViewModel) {
+fun LinkYarApp(
+    viewModel: DownloaderViewModel,
+    isDarkTheme: Boolean,
+    onToggleTheme: () -> Unit
+) {
     val context = LocalContext.current
     val navController = rememberNavController()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -123,45 +121,15 @@ fun LinkYarApp(viewModel: DownloaderViewModel) {
         }
     }
 
-    val glowEmerald = EmeraldPrimary.copy(alpha = 0.16f)
-    val glowGold = RoyalGold.copy(alpha = 0.11f)
-
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        MaterialTheme.colorScheme.background,
-                        MaterialTheme.colorScheme.surface
-                    )
-                )
-            )
-            .drawBehind {
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(glowEmerald, Color.Transparent),
-                        center = Offset(size.width * 0.85f, size.height * 0.08f),
-                        radius = size.width * 0.78f
-                    ),
-                    radius = size.width * 0.78f,
-                    center = Offset(size.width * 0.85f, size.height * 0.08f)
-                )
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(glowGold, Color.Transparent),
-                        center = Offset(size.width * 0.15f, size.height * 0.25f),
-                        radius = size.width * 0.65f
-                    ),
-                    radius = size.width * 0.65f,
-                    center = Offset(size.width * 0.15f, size.height * 0.25f)
-                )
-            }
+            .background(MaterialTheme.colorScheme.background)
     ) {
         val useRail = maxWidth >= 600.dp
 
         Scaffold(
-            containerColor = Color.Transparent,
+            containerColor = MaterialTheme.colorScheme.background,
             contentWindowInsets = WindowInsets.safeDrawing,
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             bottomBar = {
@@ -169,10 +137,10 @@ fun LinkYarApp(viewModel: DownloaderViewModel) {
                     Column {
                         HorizontalDivider(
                             thickness = 1.dp,
-                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
+                            color = MaterialTheme.colorScheme.outline
                         )
                         NavigationBar(
-                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+                            containerColor = MaterialTheme.colorScheme.surface,
                             tonalElevation = 0.dp
                         ) {
                         NavigationBarItem(
@@ -188,6 +156,8 @@ fun LinkYarApp(viewModel: DownloaderViewModel) {
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = MaterialTheme.colorScheme.primary,
                                 selectedTextColor = MaterialTheme.colorScheme.primary,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                 indicatorColor = MaterialTheme.colorScheme.primaryContainer
                             ),
                             modifier = Modifier.testTag("nav_home_tab")
@@ -199,7 +169,10 @@ fun LinkYarApp(viewModel: DownloaderViewModel) {
                                 BadgedBox(
                                     badge = {
                                         if (activeDownloads.isNotEmpty()) {
-                                            Badge {
+                                            Badge(
+                                                containerColor = MaterialTheme.colorScheme.primary,
+                                                contentColor = MaterialTheme.colorScheme.onPrimary
+                                            ) {
                                                 Text(activeDownloads.size.toString())
                                             }
                                         }
@@ -215,6 +188,8 @@ fun LinkYarApp(viewModel: DownloaderViewModel) {
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = MaterialTheme.colorScheme.primary,
                                 selectedTextColor = MaterialTheme.colorScheme.primary,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                 indicatorColor = MaterialTheme.colorScheme.primaryContainer
                             ),
                             modifier = Modifier.testTag("nav_library_tab")
@@ -231,7 +206,7 @@ fun LinkYarApp(viewModel: DownloaderViewModel) {
             ) {
                 if (useRail) {
                     NavigationRail(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        containerColor = MaterialTheme.colorScheme.surface,
                         modifier = Modifier
                             .fillMaxHeight()
                             .statusBarsPadding()
@@ -249,6 +224,8 @@ fun LinkYarApp(viewModel: DownloaderViewModel) {
                             colors = NavigationRailItemDefaults.colors(
                                 selectedIconColor = MaterialTheme.colorScheme.primary,
                                 selectedTextColor = MaterialTheme.colorScheme.primary,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                 indicatorColor = MaterialTheme.colorScheme.primaryContainer
                             ),
                             modifier = Modifier.testTag("rail_home_tab")
@@ -260,7 +237,10 @@ fun LinkYarApp(viewModel: DownloaderViewModel) {
                                 BadgedBox(
                                     badge = {
                                         if (activeDownloads.isNotEmpty()) {
-                                            Badge {
+                                            Badge(
+                                                containerColor = MaterialTheme.colorScheme.primary,
+                                                contentColor = MaterialTheme.colorScheme.onPrimary
+                                            ) {
                                                 Text(activeDownloads.size.toString())
                                             }
                                         }
@@ -276,6 +256,8 @@ fun LinkYarApp(viewModel: DownloaderViewModel) {
                             colors = NavigationRailItemDefaults.colors(
                                 selectedIconColor = MaterialTheme.colorScheme.primary,
                                 selectedTextColor = MaterialTheme.colorScheme.primary,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                 indicatorColor = MaterialTheme.colorScheme.primaryContainer
                             ),
                             modifier = Modifier.testTag("rail_library_tab")
@@ -294,6 +276,8 @@ fun LinkYarApp(viewModel: DownloaderViewModel) {
                                 inspectionState = inspectionState,
                                 activeDownloads = activeDownloads,
                                 completedCount = completedCount,
+                                isDarkTheme = isDarkTheme,
+                                onToggleTheme = onToggleTheme,
                                 onUrlChange = viewModel::onUrlInputChange,
                                 onPasteAndAnalyze = viewModel::pasteAndAnalyze,
                                 onClearInput = viewModel::clearInput,
@@ -314,6 +298,7 @@ fun LinkYarApp(viewModel: DownloaderViewModel) {
                                 totalCount = allDownloads.size,
                                 selectedFilter = selectedFilter,
                                 searchQuery = searchQuery,
+                                isDarkTheme = isDarkTheme,
                                 onSelectFilter = viewModel::selectFilter,
                                 onSearchQueryChange = viewModel::updateSearchQuery,
                                 onClearFinished = viewModel::clearFinishedDownloads,

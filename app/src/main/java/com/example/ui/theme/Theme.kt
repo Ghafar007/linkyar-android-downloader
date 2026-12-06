@@ -1,6 +1,5 @@
 package com.example.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -13,73 +12,77 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
-private val EmeraldGoldDarkColorScheme = darkColorScheme(
-    primary = EmeraldBright,
-    onPrimary = OnEmeraldPrimary,
-    primaryContainer = EmeraldContainer,
-    onPrimaryContainer = Color(0xFFA7F3D0),
-    secondary = RoyalGold,
-    onSecondary = OnRoyalGold,
-    secondaryContainer = GoldContainer,
-    onSecondaryContainer = ChampagneGlow,
-    tertiary = ChampagneGlow,
-    background = ForestObsidianBg,
-    onBackground = TextPrimaryDark,
-    surface = EmeraldSurface,
-    onSurface = TextPrimaryDark,
-    surfaceVariant = EmeraldSurfaceElevated,
-    onSurfaceVariant = TextSecondaryDark,
-    surfaceContainerLow = EmeraldSurface,
-    surfaceContainer = EmeraldSurfaceElevated,
-    surfaceContainerHigh = EmeraldSurfaceHigh,
-    outline = EmeraldOutline,
-    error = RoseError
-)
-
-private val EmeraldGoldLightColorScheme = lightColorScheme(
-    primary = DeepEmerald,
+private val WarmTealLightColorScheme = lightColorScheme(
+    primary = TealPrimaryLight,
     onPrimary = Color.White,
-    primaryContainer = DeepEmeraldContainer,
-    onPrimaryContainer = Color(0xFF064E3B),
-    secondary = DeepGold,
+    primaryContainer = TealSoftLight,
+    onPrimaryContainer = TealPressedLight,
+    secondary = TealPressedLight,
     onSecondary = Color.White,
-    secondaryContainer = DeepGoldContainer,
-    onSecondaryContainer = Color(0xFF78350F),
-    tertiary = BurnishedGold,
-    background = IvoryBg,
-    onBackground = TextPrimaryLight,
-    surface = IvorySurface,
-    onSurface = TextPrimaryLight,
-    surfaceVariant = IvorySurfaceElevated,
-    onSurfaceVariant = TextSecondaryLight,
-    surfaceContainerLow = IvorySurface,
-    surfaceContainer = IvorySurfaceElevated,
-    surfaceContainerHigh = Color(0xFFD8E8DF),
-    outline = IvoryOutline,
-    error = Color(0xFFDC2626)
+    secondaryContainer = WarmLightChip,
+    onSecondaryContainer = WarmLightChipText,
+    tertiary = WarmGoldLight,
+    onTertiary = Color.White,
+    background = WarmLightBg,
+    onBackground = WarmLightText,
+    surface = WarmLightSurface,
+    onSurface = WarmLightText,
+    surfaceVariant = WarmLightChip,
+    onSurfaceVariant = WarmLightTextMuted,
+    surfaceContainerLow = WarmLightSurface,
+    surfaceContainer = WarmLightSurface,
+    surfaceContainerHigh = WarmLightChip,
+    outline = WarmLightBorder,
+    outlineVariant = WarmLightBorder,
+    error = BrickDangerLight,
+    onError = Color.White
 )
 
-private val LinkYarShapes = Shapes(
-    small = RoundedCornerShape(10.dp),
+private val WarmTealDarkColorScheme = darkColorScheme(
+    primary = TealPrimaryDark,
+    onPrimary = Color(0xFF0A2421),
+    primaryContainer = TealSoftDark,
+    onPrimaryContainer = TealPrimaryDark,
+    secondary = TealPressedDark,
+    onSecondary = Color(0xFF08201D),
+    secondaryContainer = WarmDarkChip,
+    onSecondaryContainer = WarmDarkChipText,
+    tertiary = WarmGoldDark,
+    onTertiary = Color(0xFF281D06),
+    background = WarmDarkBg,
+    onBackground = WarmDarkText,
+    surface = WarmDarkSurface,
+    onSurface = WarmDarkText,
+    surfaceVariant = WarmDarkChip,
+    onSurfaceVariant = WarmDarkTextMuted,
+    surfaceContainerLow = WarmDarkSurface,
+    surfaceContainer = WarmDarkSurface,
+    surfaceContainerHigh = WarmDarkChip,
+    outline = WarmDarkBorder,
+    outlineVariant = WarmDarkBorder,
+    error = BrickDangerDark,
+    onError = Color(0xFF2B0E0B)
+)
+
+private val AppShapes = Shapes(
+    small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(22.dp),
-    extraLarge = RoundedCornerShape(28.dp)
+    large = RoundedCornerShape(16.dp),
+    extraLarge = RoundedCornerShape(20.dp)
 )
 
 @Composable
 fun LinkYarTheme(
-    darkTheme: Boolean = true,
-    useSystemTheme: Boolean = false,
+    darkTheme: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val isDark = if (useSystemTheme) isSystemInDarkTheme() else darkTheme
-    val colorScheme = if (isDark) EmeraldGoldDarkColorScheme else EmeraldGoldLightColorScheme
+    val colorScheme = if (darkTheme) WarmTealDarkColorScheme else WarmTealLightColorScheme
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = AppTypography,
-            shapes = LinkYarShapes,
+            shapes = AppShapes,
             content = content
         )
     }

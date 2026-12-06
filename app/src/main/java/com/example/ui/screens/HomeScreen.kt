@@ -9,6 +9,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -37,9 +39,11 @@ import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.ContentPaste
+import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
@@ -62,7 +66,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -83,10 +88,12 @@ import com.example.ui.components.DownloadCard
 import com.example.ui.components.PlatformBadge
 import com.example.ui.components.mediaKindIcon
 import com.example.ui.components.platformAccentColor
-import com.example.ui.theme.EmeraldBright
 import com.example.ui.theme.JetBrainsMonoFamily
-import com.example.ui.theme.RoseError
-import com.example.ui.theme.RoyalGold
+import com.example.ui.theme.TealPrimaryLight
+import com.example.ui.theme.WarmDarkChip
+import com.example.ui.theme.WarmDarkChipText
+import com.example.ui.theme.WarmLightChip
+import com.example.ui.theme.WarmLightChipText
 
 @Composable
 fun HomeScreen(
@@ -94,6 +101,8 @@ fun HomeScreen(
     inspectionState: LinkInspectionUiState,
     activeDownloads: List<DownloadEntity>,
     completedCount: Int,
+    isDarkTheme: Boolean,
+    onToggleTheme: () -> Unit,
     onUrlChange: (String) -> Unit,
     onPasteAndAnalyze: (String?) -> Unit,
     onClearInput: () -> Unit,
@@ -126,6 +135,8 @@ fun HomeScreen(
                 HomeHeader(
                     activeCount = activeDownloads.size,
                     completedCount = completedCount,
+                    isDarkTheme = isDarkTheme,
+                    onToggleTheme = onToggleTheme,
                     onStatsClick = onOpenLibrary
                 )
             }
@@ -229,43 +240,37 @@ fun HomeScreen(
 private fun HomeHeader(
     activeCount: Int,
     completedCount: Int,
+    isDarkTheme: Boolean,
+    onToggleTheme: () -> Unit,
     onStatsClick: () -> Unit
 ) {
+    val primary = MaterialTheme.colorScheme.primary
+    val cardShadow = if (isDarkTheme) 0.dp else 1.dp
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Row(
+            modifier = Modifier.weight(1f),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(
-                        Brush.linearGradient(
-                            colors = listOf(
-                                EmeraldBright.copy(alpha = 0.22f),
-                                RoyalGold.copy(alpha = 0.22f)
-                            )
-                        )
-                    )
-                    .border(
-                        width = 1.dp,
-                        brush = Brush.linearGradient(listOf(EmeraldBright, RoyalGold)),
-                        shape = RoundedCornerShape(14.dp)
-                    ),
+                    .size(46.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(TealPrimaryLight),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Download,
                     contentDescription = null,
-                    tint = RoyalGold,
-                    modifier = Modifier.size(22.dp)
+                    tint = Color.White,
+                    modifier = Modifier.size(23.dp)
                 )
             }
 
@@ -273,42 +278,76 @@ private fun HomeHeader(
                 Text(
                     text = "لینک‌یار",
                     style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onBackground
+                    color = MaterialTheme.colorScheme.onBackground,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "دریافت هوشمند ویدیو، ریلز و لینک‌ها",
+                    text = "دریافت ویدیو، ریلز و لینک مستقیم",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
 
-        Surface(
-            onClick = onStatsClick,
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            shape = RoundedCornerShape(50),
-            modifier = Modifier
-                .minimumInteractiveComponentSize()
-                .testTag("header_stats_pill")
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Row(
+            Surface(
+                onClick = onStatsClick,
+                color = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                shadowElevation = cardShadow,
                 modifier = Modifier
-                    .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.55f), RoundedCornerShape(50))
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    .height(48.dp)
+                    .testTag("header_stats_pill")
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.Download,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(16.dp)
-                )
-                Text(
-                    text = if (activeCount > 0) "$activeCount فعال • $completedCount فایل" else "$completedCount فایل",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Download,
+                        contentDescription = null,
+                        tint = primary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = if (activeCount > 0) "$activeCount فعال • $completedCount" else "$completedCount فایل",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+
+            Surface(
+                onClick = onToggleTheme,
+                color = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                shadowElevation = cardShadow,
+                modifier = Modifier
+                    .size(48.dp)
+                    .testTag("theme_toggle_button")
+            ) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = if (isDarkTheme) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                        contentDescription = if (isDarkTheme) "حالت روشن" else "حالت تیره",
+                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
             }
         }
     }
@@ -323,20 +362,15 @@ private fun HeroLinkInputCard(
     onClearClick: () -> Unit,
     onAnalyzeClick: () -> Unit
 ) {
-    val borderBrush = Brush.linearGradient(
-        colors = listOf(
-            EmeraldBright.copy(alpha = 0.70f),
-            RoyalGold.copy(alpha = 0.65f)
-        )
-    )
+    val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
+    val secondaryTextColor = if (isLight) WarmLightChipText else WarmDarkChipText
 
     Surface(
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        tonalElevation = 4.dp,
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(1.5.dp, borderBrush, MaterialTheme.shapes.large)
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        shadowElevation = if (isLight) 1.dp else 0.dp,
+        modifier = Modifier.fillMaxWidth()
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -344,19 +378,19 @@ private fun HeroLinkInputCard(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Box(
                     modifier = Modifier
                         .size(34.dp)
-                        .clip(CircleShape)
+                        .clip(RoundedCornerShape(10.dp))
                         .background(MaterialTheme.colorScheme.primaryContainer),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Link,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -404,12 +438,12 @@ private fun HeroLinkInputCard(
                             }
                         }
                     },
-                    shape = MaterialTheme.shapes.medium,
+                    shape = RoundedCornerShape(12.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = MaterialTheme.colorScheme.primary,
                         unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                        focusedContainerColor = MaterialTheme.colorScheme.surface,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surface
+                        focusedContainerColor = MaterialTheme.colorScheme.background,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.background
                     )
                 )
             }
@@ -421,28 +455,41 @@ private fun HeroLinkInputCard(
                 OutlinedButton(
                     onClick = onPasteClick,
                     enabled = !isAnalyzing,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = Color.Transparent,
+                        contentColor = secondaryTextColor
+                    ),
                     modifier = Modifier
                         .height(48.dp)
                         .testTag("paste_url_button"),
-                    shape = MaterialTheme.shapes.medium
+                    shape = RoundedCornerShape(12.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.ContentPaste,
                         contentDescription = null,
+                        tint = secondaryTextColor,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text("جای‌گذاری")
                 }
 
+                val canAnalyze = !isAnalyzing && urlInput.isNotBlank()
                 Button(
                     onClick = onAnalyzeClick,
-                    enabled = !isAnalyzing && urlInput.isNotBlank(),
+                    enabled = canAnalyze,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                        disabledContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        disabledContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    ),
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp)
-                        .testTag("analyze_url_button"),
-                    shape = MaterialTheme.shapes.medium
+                        .testTag("analyze_url_button")
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Search,
@@ -450,7 +497,10 @@ private fun HeroLinkInputCard(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("بررسی و آماده‌سازی")
+                    Text(
+                        text = "بررسی و آماده‌سازی",
+                        style = MaterialTheme.typography.labelLarge
+                    )
                 }
             }
         }
@@ -459,12 +509,13 @@ private fun HeroLinkInputCard(
 
 @Composable
 private fun AnalyzingCard() {
+    val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
     Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f), MaterialTheme.shapes.medium)
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        shadowElevation = if (isLight) 1.dp else 0.dp,
+        modifier = Modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier.padding(18.dp),
@@ -497,12 +548,15 @@ private fun ErrorInspectionCard(
     message: String,
     onRetry: () -> Unit
 ) {
+    val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
+    val secondaryTextColor = if (isLight) WarmLightChipText else WarmDarkChipText
+    val danger = MaterialTheme.colorScheme.error
     Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = RoseError.copy(alpha = 0.1f),
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(1.dp, RoseError.copy(alpha = 0.45f), MaterialTheme.shapes.medium)
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, danger.copy(alpha = 0.45f)),
+        shadowElevation = if (isLight) 1.dp else 0.dp,
+        modifier = Modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier.padding(14.dp),
@@ -512,7 +566,7 @@ private fun ErrorInspectionCard(
             Icon(
                 imageVector = Icons.Rounded.ErrorOutline,
                 contentDescription = null,
-                tint = RoseError,
+                tint = danger,
                 modifier = Modifier.size(26.dp)
             )
             Text(
@@ -523,6 +577,12 @@ private fun ErrorInspectionCard(
             )
             OutlinedButton(
                 onClick = onRetry,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = Color.Transparent,
+                    contentColor = secondaryTextColor
+                ),
+                shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.height(48.dp)
             ) {
                 Text("تلاش مجدد")
@@ -541,16 +601,18 @@ private fun InspectionResultCard(
     onOpenInBrowser: (String) -> Unit
 ) {
     val selectedOption = result.mediaOptions.getOrNull(selectedOptionIndex)
-    val accent = platformAccentColor(result.platform)
+    val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
+    val accent = platformAccentColor(result.platform, isLight)
+    val secondaryTextColor = if (isLight) WarmLightChipText else WarmDarkChipText
 
     Surface(
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        tonalElevation = 4.dp,
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        shadowElevation = if (isLight) 1.dp else 0.dp,
         modifier = Modifier
             .fillMaxWidth()
             .testTag("inspection_result_card")
-            .border(1.dp, accent.copy(alpha = 0.45f), MaterialTheme.shapes.large)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -563,8 +625,8 @@ private fun InspectionResultCard(
                 Box(
                     modifier = Modifier
                         .size(72.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(accent.copy(alpha = 0.14f)),
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(accent.copy(alpha = 0.12f)),
                     contentAlignment = Alignment.Center
                 ) {
                     if (!result.thumbnailUrl.isNullOrBlank()) {
@@ -629,9 +691,18 @@ private fun InspectionResultCard(
                                     style = MaterialTheme.typography.labelMedium
                                 )
                             },
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = idx == selectedOptionIndex,
+                                borderColor = MaterialTheme.colorScheme.outline,
+                                selectedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
+                                borderWidth = 1.dp
+                            ),
                             colors = FilterChipDefaults.filterChipColors(
+                                containerColor = if (isLight) WarmLightChip else WarmDarkChip,
+                                labelColor = secondaryTextColor,
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                selectedLabelColor = MaterialTheme.colorScheme.primary
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
                             ),
                             modifier = Modifier.testTag("media_option_chip_$idx")
                         )
@@ -640,12 +711,12 @@ private fun InspectionResultCard(
             }
 
             if (!result.unavailableReason.isNullOrBlank()) {
+                val warnColor = MaterialTheme.colorScheme.tertiary
                 Surface(
-                    shape = MaterialTheme.shapes.medium,
-                    color = RoyalGold.copy(alpha = 0.12f),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .border(1.dp, RoyalGold.copy(alpha = 0.4f), MaterialTheme.shapes.medium)
+                    shape = RoundedCornerShape(12.dp),
+                    color = warnColor.copy(alpha = 0.10f),
+                    border = BorderStroke(1.dp, warnColor.copy(alpha = 0.35f)),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
                         modifier = Modifier.padding(12.dp),
@@ -655,7 +726,7 @@ private fun InspectionResultCard(
                         Icon(
                             imageVector = Icons.Rounded.Info,
                             contentDescription = null,
-                            tint = RoyalGold,
+                            tint = warnColor,
                             modifier = Modifier.size(20.dp)
                         )
                         Text(
@@ -674,15 +745,15 @@ private fun InspectionResultCard(
                 if (result.isDownloadable && selectedOption != null) {
                     Button(
                         onClick = onStartDownload,
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp)
-                            .testTag("start_download_button"),
-                        shape = MaterialTheme.shapes.medium,
+                        shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary
-                        )
+                        ),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                            .testTag("start_download_button")
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Download,
@@ -690,21 +761,30 @@ private fun InspectionResultCard(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("شروع دانلود")
+                        Text(
+                            text = "شروع دانلود",
+                            style = MaterialTheme.typography.labelLarge
+                        )
                     }
                 }
 
                 OutlinedButton(
                     onClick = { onOpenInBrowser(result.originalUrl) },
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = Color.Transparent,
+                        contentColor = secondaryTextColor
+                    ),
                     modifier = Modifier
                         .then(if (!result.isDownloadable) Modifier.weight(1f) else Modifier)
                         .height(48.dp)
                         .testTag("open_in_browser_button"),
-                    shape = MaterialTheme.shapes.medium
+                    shape = RoundedCornerShape(12.dp)
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
                         contentDescription = null,
+                        tint = secondaryTextColor,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
@@ -715,14 +795,16 @@ private fun InspectionResultCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SupportedSourcesCard() {
+    val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
     Surface(
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f), MaterialTheme.shapes.large)
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        shadowElevation = if (isLight) 1.dp else 0.dp,
+        modifier = Modifier.fillMaxWidth()
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -735,7 +817,7 @@ private fun SupportedSourcesCard() {
                 Icon(
                     imageVector = Icons.Rounded.AutoAwesome,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.secondary,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(20.dp)
                 )
                 Text(
@@ -745,13 +827,14 @@ private fun SupportedSourcesCard() {
                 )
             }
 
-            Row(
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                PlatformBadge(platform = SourcePlatform.INSTAGRAM)
-                PlatformBadge(platform = SourcePlatform.DIRECT_LINK)
-                PlatformBadge(platform = SourcePlatform.WEB_MEDIA)
+                PlatformBadge(platform = SourcePlatform.DIRECT_LINK, highlighted = true)
+                PlatformBadge(platform = SourcePlatform.INSTAGRAM, highlighted = false)
+                PlatformBadge(platform = SourcePlatform.WEB_MEDIA, highlighted = false)
             }
 
             Text(

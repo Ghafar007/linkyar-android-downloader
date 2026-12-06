@@ -28,9 +28,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -58,7 +60,7 @@ fun MediaPreviewSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        containerColor = MaterialTheme.colorScheme.surface,
         contentColor = MaterialTheme.colorScheme.onSurface
     ) {
         Column(
@@ -84,7 +86,7 @@ fun MediaPreviewSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(190.dp)
-                        .clip(RoundedCornerShape(18.dp))
+                        .clip(RoundedCornerShape(16.dp))
                         .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 )
             } else {
@@ -92,14 +94,15 @@ fun MediaPreviewSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(110.dp)
-                        .clip(RoundedCornerShape(18.dp))
+                        .clip(RoundedCornerShape(16.dp))
                         .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                     contentAlignment = Alignment.Center
                 ) {
+                    val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
                     Icon(
                         imageVector = mediaKindIcon(item.mediaKindEnum),
                         contentDescription = item.mediaKindEnum.labelFa,
-                        tint = platformAccentColor(item.platformEnum),
+                        tint = platformAccentColor(item.platformEnum, isLight),
                         modifier = Modifier.size(48.dp)
                     )
                 }
@@ -124,7 +127,7 @@ fun MediaPreviewSheet(
                 overflow = TextOverflow.Ellipsis
             )
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
             DetailRow(label = "نام فایل", value = item.fileName, isMonospace = true)
             DetailRow(
@@ -144,6 +147,7 @@ fun MediaPreviewSheet(
                 ) {
                     Button(
                         onClick = onOpenExternal,
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .weight(1f)
                             .height(48.dp)
@@ -160,6 +164,7 @@ fun MediaPreviewSheet(
 
                     FilledTonalButton(
                         onClick = onShare,
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .height(48.dp)
                             .testTag("sheet_share_button")
@@ -177,6 +182,8 @@ fun MediaPreviewSheet(
 
             OutlinedButton(
                 onClick = onDelete,
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.45f)),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp)

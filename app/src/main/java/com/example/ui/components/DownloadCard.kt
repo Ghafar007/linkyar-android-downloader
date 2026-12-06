@@ -1,6 +1,7 @@
 package com.example.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -37,6 +38,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -47,10 +49,7 @@ import coil.compose.AsyncImage
 import com.example.data.DownloadEntity
 import com.example.data.DownloadStatus
 import com.example.ui.FormatUtils
-import com.example.ui.theme.EmeraldSuccess
 import com.example.ui.theme.JetBrainsMonoFamily
-import com.example.ui.theme.RoseError
-import com.example.ui.theme.RoyalGold
 import java.io.File
 
 @Composable
@@ -69,26 +68,21 @@ fun DownloadCard(
         targetValue = item.progressFraction,
         label = "download_progress"
     )
-    val accent = platformAccentColor(item.platformEnum)
+    val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
+    val accent = platformAccentColor(item.platformEnum, isLight)
 
     Surface(
+        onClick = onCardClick,
         modifier = modifier
             .fillMaxWidth()
-            .testTag("download_item_card_${item.id}")
-            .clip(MaterialTheme.shapes.medium)
-            .clickable(onClick = onCardClick),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        tonalElevation = 2.dp,
-        shape = MaterialTheme.shapes.medium
+            .testTag("download_item_card_${item.id}"),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        shadowElevation = if (isLight) 1.dp else 0.dp,
+        shape = RoundedCornerShape(16.dp)
     ) {
         Column(
-            modifier = Modifier
-                .border(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
-                    shape = MaterialTheme.shapes.medium
-                )
-                .padding(14.dp)
+            modifier = Modifier.padding(14.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -157,19 +151,19 @@ fun DownloadCard(
                         progress = { animatedProgress },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(6.dp)
+                            .height(4.dp)
                             .clip(CircleShape),
                         color = MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                        trackColor = MaterialTheme.colorScheme.outline
                     )
                 } else {
                     LinearProgressIndicator(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(6.dp)
+                            .height(4.dp)
                             .clip(CircleShape),
                         color = MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                        trackColor = MaterialTheme.colorScheme.outline
                     )
                 }
                 Spacer(modifier = Modifier.height(8.dp))
@@ -221,7 +215,7 @@ fun DownloadCard(
                                 Icon(
                                     imageVector = Icons.Rounded.Close,
                                     contentDescription = "لغو دانلود",
-                                    tint = RoseError
+                                    tint = MaterialTheme.colorScheme.error
                                 )
                             }
                         }
@@ -298,7 +292,7 @@ fun DownloadCard(
                 Text(
                     text = item.errorMessage,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = RoseError,
+                    color = MaterialTheme.colorScheme.error,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -310,11 +304,11 @@ fun DownloadCard(
 @Composable
 private fun StatusChip(status: DownloadStatus) {
     val (label, color, icon) = when (status) {
-        DownloadStatus.QUEUED -> Triple("در صف", RoyalGold, null)
+        DownloadStatus.QUEUED -> Triple("در صف", MaterialTheme.colorScheme.tertiary, null)
         DownloadStatus.DOWNLOADING -> Triple("در حال دانلود", MaterialTheme.colorScheme.primary, null)
-        DownloadStatus.COMPLETED -> Triple("تکمیل شد", EmeraldSuccess, Icons.Rounded.CheckCircle)
-        DownloadStatus.FAILED -> Triple("ناموفق", RoseError, Icons.Rounded.ErrorOutline)
-        DownloadStatus.CANCELLED -> Triple("لغو شد", MaterialTheme.colorScheme.onSurfaceVariant, null)
+        DownloadStatus.COMPLETED -> Triple("تکمیل شد", MaterialTheme.colorScheme.primary, Icons.Rounded.CheckCircle)
+        DownloadStatus.FAILED -> Triple("ناموفق", MaterialTheme.colorScheme.error, Icons.Rounded.ErrorOutline)
+        DownloadStatus.CANCELLED -> Triple("متوقف", MaterialTheme.colorScheme.tertiary, null)
     }
     Row(
         verticalAlignment = Alignment.CenterVertically,

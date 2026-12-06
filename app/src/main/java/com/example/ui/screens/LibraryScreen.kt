@@ -1,6 +1,6 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -39,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -48,6 +49,10 @@ import com.example.R
 import com.example.data.DownloadEntity
 import com.example.ui.LibraryFilter
 import com.example.ui.components.DownloadCard
+import com.example.ui.theme.WarmDarkChip
+import com.example.ui.theme.WarmDarkChipText
+import com.example.ui.theme.WarmLightChip
+import com.example.ui.theme.WarmLightChipText
 
 @Composable
 fun LibraryScreen(
@@ -55,6 +60,7 @@ fun LibraryScreen(
     totalCount: Int,
     selectedFilter: LibraryFilter,
     searchQuery: String,
+    isDarkTheme: Boolean,
     onSelectFilter: (LibraryFilter) -> Unit,
     onSearchQueryChange: (String) -> Unit,
     onClearFinished: () -> Unit,
@@ -138,17 +144,18 @@ fun LibraryScreen(
                     }
                 },
                 singleLine = true,
-                shape = MaterialTheme.shapes.medium,
+                shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = MaterialTheme.colorScheme.primary,
                     unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface
                 )
             )
 
             Spacer(modifier = Modifier.height(10.dp))
 
+            val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(vertical = 2.dp)
@@ -158,9 +165,18 @@ fun LibraryScreen(
                         selected = filter == selectedFilter,
                         onClick = { onSelectFilter(filter) },
                         label = { Text(filter.labelFa) },
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = filter == selectedFilter,
+                            borderColor = MaterialTheme.colorScheme.outline,
+                            selectedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
+                            borderWidth = 1.dp
+                        ),
                         colors = FilterChipDefaults.filterChipColors(
+                            containerColor = if (isLight) WarmLightChip else WarmDarkChip,
+                            labelColor = if (isLight) WarmLightChipText else WarmDarkChipText,
                             selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.primary
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
                         ),
                         modifier = Modifier.testTag("filter_chip_${filter.name.lowercase()}")
                     )
@@ -172,6 +188,7 @@ fun LibraryScreen(
             if (downloads.isEmpty()) {
                 EmptyLibraryState(
                     hasAnyDownloads = totalCount > 0,
+                    isDarkTheme = isDarkTheme,
                     onAddLinkClick = onGoToHome,
                     modifier = Modifier.weight(1f)
                 )
@@ -201,6 +218,7 @@ fun LibraryScreen(
 @Composable
 private fun EmptyLibraryState(
     hasAnyDownloads: Boolean,
+    isDarkTheme: Boolean,
     onAddLinkClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -208,28 +226,33 @@ private fun EmptyLibraryState(
         modifier = modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center
     ) {
+        val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
         Surface(
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            modifier = Modifier
-                .fillMaxWidth()
-                .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f), MaterialTheme.shapes.large)
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            shadowElevation = if (isLight) 1.dp else 0.dp,
+            modifier = Modifier.fillMaxWidth()
         ) {
             Column(
-                modifier = Modifier.padding(20.dp),
+                modifier = Modifier.padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.img_empty_vault_emerald_1796548401621),
-                    contentDescription = "تصویر کتابخانه خالی",
-                    contentScale = ContentScale.Crop,
+                Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(160.dp)
+                        .size(72.dp)
                         .clip(RoundedCornerShape(16.dp))
-                        .background(MaterialTheme.colorScheme.surface)
-                )
+                        .background(MaterialTheme.colorScheme.primaryContainer),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Search,
+                        contentDescription = "کتابخانه خالی",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(34.dp)
+                    )
+                }
 
                 Text(
                     text = if (hasAnyDownloads) "موردی با این فیلتر پیدا نشد" else "هنوز فایلی دانلود نشده",
@@ -252,6 +275,7 @@ private fun EmptyLibraryState(
                 if (!hasAnyDownloads) {
                     Button(
                         onClick = onAddLinkClick,
+                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .height(48.dp)
                             .testTag("empty_go_home_button")

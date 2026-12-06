@@ -1,7 +1,6 @@
 package com.example.ui.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -19,26 +18,27 @@ import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.example.data.MediaKind
 import com.example.data.SourcePlatform
-import com.example.ui.theme.DirectEmerald
-import com.example.ui.theme.InstagramMagenta
-import com.example.ui.theme.WebMediaGold
-import com.example.ui.theme.YouTubeRed
+import com.example.ui.theme.TealPrimaryDark
+import com.example.ui.theme.TealPrimaryLight
+import com.example.ui.theme.WarmDarkChip
+import com.example.ui.theme.WarmDarkChipText
+import com.example.ui.theme.WarmLightChip
+import com.example.ui.theme.WarmLightChipText
 
-fun platformAccentColor(platform: SourcePlatform): Color = when (platform) {
-    SourcePlatform.YOUTUBE -> YouTubeRed
-    SourcePlatform.INSTAGRAM -> InstagramMagenta
-    SourcePlatform.WEB_MEDIA -> WebMediaGold
-    SourcePlatform.DIRECT_LINK -> DirectEmerald
+fun platformAccentColor(platform: SourcePlatform, isLight: Boolean = true): Color = when (platform) {
+    SourcePlatform.DIRECT_LINK, SourcePlatform.INSTAGRAM, SourcePlatform.YOUTUBE, SourcePlatform.WEB_MEDIA ->
+        if (isLight) TealPrimaryLight else TealPrimaryDark
 }
 
 fun platformIcon(platform: SourcePlatform): ImageVector = when (platform) {
@@ -59,28 +59,48 @@ fun mediaKindIcon(kind: MediaKind): ImageVector = when (kind) {
 @Composable
 fun PlatformBadge(
     platform: SourcePlatform,
+    highlighted: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    val accent = platformAccentColor(platform)
-    Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(50))
-            .background(accent.copy(alpha = 0.14f))
-            .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(50))
-            .padding(horizontal = 10.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(5.dp)
+    val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
+    val containerColor = if (highlighted) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        if (isLight) WarmLightChip else WarmDarkChip
+    }
+    val contentColor = if (highlighted) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        if (isLight) WarmLightChipText else WarmDarkChipText
+    }
+    val borderColor = if (highlighted) {
+        MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
+    } else {
+        MaterialTheme.colorScheme.outline
+    }
+
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(8.dp),
+        color = containerColor,
+        border = BorderStroke(1.dp, borderColor)
     ) {
-        Icon(
-            imageVector = platformIcon(platform),
-            contentDescription = null,
-            tint = accent,
-            modifier = Modifier.size(14.dp)
-        )
-        Text(
-            text = platform.labelFa,
-            style = MaterialTheme.typography.labelMedium,
-            color = accent
-        )
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Icon(
+                imageVector = platformIcon(platform),
+                contentDescription = null,
+                tint = contentColor,
+                modifier = Modifier.size(14.dp)
+            )
+            Text(
+                text = platform.labelFa,
+                style = MaterialTheme.typography.labelMedium,
+                color = contentColor
+            )
+        }
     }
 }
